@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استفاده از هوش برای آینده ای بهتر</title>
+    <style>
+        /* تنظیمات پایه و فونت */
+        @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Vazirmatn', Tahoma, sans-serif;
+            /* پس‌زمینه با تم استتار جنگل */
+            background-color: #2C3E2D;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(74, 93, 35, 0.4) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(92, 64, 51, 0.4) 0%, transparent 40%);
+            color: #EAE7DC;
+            line-height: 1.8;
+            padding: 20px;
+            padding-top: 80px;
+        }
+
+        /* تایمر بالا سمت چپ */
+        #reading-timer {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background-color: #4A5D23;
+            color: #FFF;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 2px solid #5C4033;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            font-size: 14px;
+            font-weight: bold;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #time-display {
+            font-size: 18px;
+            letter-spacing: 1px;
+            background: rgba(0,0,0,0.2);
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        /* کانتینر اصلی */
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background-color: rgba(234, 231, 220, 0.97);
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            overflow: hidden;
+            color: #1A241A;
+        }
+
+        header {
+            background-color: #3B4B26;
+            color: #FFF;
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 4px solid #8E9A5B;
+        }
+
+        header h1 {
+            font-size: 26px;
+            margin-bottom: 10px;
+            color: #E2E8CE;
+        }
+
+        header h2 {
+            font-size: 16px;
+            font-weight: normal;
+            opacity: 0.9;
+        }
+
+        .accordion-wrapper {
+            padding: 20px;
+        }
+
+        .accordion {
+            background-color: #4A5D23;
+            color: white;
+            cursor: pointer;
+            padding: 18px 20px;
+            width: 100%;
+            border: none;
+            text-align: right;
+            outline: none;
+            font-size: 17px;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: background-color 0.3s ease, transform 0.1s;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            font-family: inherit;
+        }
+
+        .accordion:hover, .accordion.active {
+            background-color: #5C4033;
+        }
+
+        .accordion:after {
+            content: '\002B';
+            font-size: 22px;
+            color: white;
+            float: left;
+            margin-left: 5px;
+            transition: transform 0.3s;
+        }
+
+        .accordion.active:after {
+            content: '\2212';
+            transform: rotate(180deg);
+        }
+
+        .panel {
+            padding: 0 20px;
+            background-color: white;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, padding 0.4s ease;
+            border-radius: 0 0 8px 8px;
+            margin-top: -10px;
+            margin-bottom: 15px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .panel.show {
+            padding: 20px;
+        }
+
+        /* استایل تصاویر و بنر گرافیکی */
+        .section-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 3px solid #8E9A5B;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: block;
+        }
+
+        h3 {
+            color: #3B4B26;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-size: 16px;
+            border-bottom: 2px solid #8E9A5B;
+            display: inline-block;
+            padding-bottom: 3px;
+        }
+
+        p {
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+
+        ul {
+            list-style-type: none;
+            padding-right: 15px;
+            margin-bottom: 15px;
+        }
+
+        ul li {
+            position: relative;
+            padding-right: 20px;
+            margin-bottom: 10px;
+        }
+
+        ul li::before {
+            content: '■';
+            color: #4A5D23;
+            position: absolute;
+            right: 0;
+            top: 0;
+            font-size: 12px;
+        }
+
+        strong {
+            color: #5C4033;
+        }
+
+        /* استایل دکمه بستن فرم */
+        .close-btn {
+            background-color: transparent;
+            color: #5C4033;
+            border: 2px solid #5C4033;
+            padding: 12px 20px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background-color: #5C4033;
+            color: #FFF;
+        }
+
+        /* واکنش‌گرایی برای موبایل */
+        @media (max-width: 600px) {
+            header h1 { font-size: 22px; }
+            .accordion { font-size: 15px; padding: 15px; }
+            .section-image { height: 200px; }
+            #reading-timer {
+                font-size: 12px;
+                padding: 8px 12px;
+                top: 10px;
+                left: 10px;
+            }
+            body { padding-top: 70px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- تایمر -->
+    <div id="reading-timer">
+        <span>زمان مطالعه شما:</span>
+        <span id="time-display">00:00</span>
+    </div>
+
+    <div class="container">
+        <!-- هدر -->
+        <header>
+            <h1>استفاده از هوش برای آینده ای بهتر</h1>
+            <h2>گزارش جلسه اول هوش مصنوعی – استاد بروجردی | ۹ آذر ۱۴۰۵</h2>
+        </header>
+
+        <div class="accordion-wrapper">
+            
+            <!-- بخش اول -->
+            <button class="accordion">۱. معارفه اعضا و هدف کارگاه</button>
+            <div class="panel">
+                <!-- تصویر گرافیکی اختصاصی بدون وابستگی به لینک خارجی با تم استتار جنگل -->
+                <svg class="section-image" viewBox="0 0 800 250" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="camoBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#243325"/>
+                            <stop offset="50%" stop-color="#3B4B26"/>
+                            <stop offset="100%" stop-color="#2C3E2D"/>
+                        </linearGradient>
+                        <pattern id="techGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#8E9A5B" stroke-width="0.6" stroke-opacity="0.2"/>
+                        </pattern>
+                    </defs>
+                    <rect width="800" height="250" fill="url(#camoBg)"/>
+                    <!-- لکه‌های استتار جنگلی -->
+                    <path d="M-20,40 Q90,10 170,70 T340,50 T510,90 L510,-20 L-20,-20 Z" fill="#4A5D23" opacity="0.45"/>
+                    <path d="M480,260 Q560,160 670,190 T830,140 L830,270 Z" fill="#5C4033" opacity="0.55"/>
+                    <path d="M120,260 Q220,170 330,210 T520,260 Z" fill="#233024" opacity="0.6"/>
+                    <rect width="800" height="250" fill="url(#techGrid)"/>
+
+                    <!-- خطوط ارتباطی شبکه و تیم -->
+                    <g stroke="#8E9A5B" stroke-width="2" stroke-opacity="0.65" fill="none">
+                        <line x1="400" y1="125" x2="210" y2="75"/>
+                        <line x1="400" y1="125" x2="230" y2="185"/>
+                        <line x1="400" y1="125" x2="590" y2="75"/>
+                        <line x1="400" y1="125" x2="570" y2="185"/>
+                        <line x1="210" y1="75" x2="230" y2="185" stroke-dasharray="5,5"/>
+                        <line x1="590" y1="75" x2="570" y2="185" stroke-dasharray="5,5"/>
+                    </g>
+
+                    <!-- گره‌های اعضای تیم -->
+                    <g fill="#4A5D23" stroke="#E2E8CE" stroke-width="2.5">
+                        <circle cx="210" cy="75" r="18"/>
+                        <circle cx="230" cy="185" r="18"/>
+                        <circle cx="590" cy="75" r="18"/>
+                        <circle cx="570" cy="185" r="18"/>
+                    </g>
+                    <!-- آیکون‌های ساده داخل گره‌ها -->
+                    <g fill="#E2E8CE">
+                        <circle cx="210" cy="71" r="4"/><path d="M202,82 Q210,76 218,82"/>
+                        <circle cx="230" cy="181" r="4"/><path d="M222,192 Q230,186 238,192"/>
+                        <circle cx="590" cy="71" r="4"/><path d="M582,82 Q590,76 598,82"/>
+                        <circle cx="570" cy="181" r="4"/><path d="M562,192 Q570,186 578,192"/>
+                    </g>
+
+                    <!-- هسته مرکزی هوش مصنوعی و توسعه -->
+                    <circle cx="400" cy="125" r="56" fill="none" stroke="#8E9A5B" stroke-width="1.5" stroke-dasharray="8,6"/>
+                    <circle cx="400" cy="125" r="44" fill="#2C3E2D" stroke="#E2E8CE" stroke-width="3"/>
+                    <!-- نماد پردازنده / AI -->
+                    <rect x="382" y="107" width="36" height="36" rx="6" fill="#4A5D23" stroke="#E2E8CE" stroke-width="2"/>
+                    <text x="400" y="131" font-family="Tahoma, sans-serif" font-size="16" font-weight="bold" fill="#E2E8CE" text-anchor="middle">AI</text>
+                    <!-- پایه‌های پردازنده -->
+                    <g stroke="#E2E8CE" stroke-width="2">
+                        <line x1="392" y1="100" x2="392" y2="107"/><line x1="408" y1="100" x2="408" y2="107"/>
+                        <line x1="392" y1="143" x2="392" y2="150"/><line x1="408" y1="143" x2="408" y2="150"/>
+                        <line x1="375" y1="117" x2="382" y2="117"/><line x1="375" y1="133" x2="382" y2="133"/>
+                        <line x1="418" y1="117" x2="425" y2="117"/><line x1="418" y1="133" x2="425" y2="133"/>
+                    </g>
+                </svg>
+
+                <p>جلسه اول کارگاه آموزشی با هدف یادگیری عملی ساخت وب‌سایت و اپلیکیشن با کمک هوش مصنوعی (بدون نیاز به دانش عمیق برنامه‌نویسی) برگزار شد. در ابتدا، آقای موذنی اعضای تیم را به مدرس دوره، مهندس محمدحسین بروجردی (مدیر تیم iOS شرکت اهنا)، معرفی کرد:</p>
+                <ul>
+                    <li><strong>علی معینی:</strong> مسئول پژوهش‌های راهبردی و ارتباطات دانشگاهی و نظامی.</li>
+                    <li><strong>محمد علامی:</strong> مسئول فعالیت‌های الکترونیک و برق خودرو و سیستم‌های غیرخودرویی.</li>
+                    <li><strong>محمدصدرا رحیمی:</strong> مسئول هماهنگی جلسات و فعال در حوزه سیستم‌های ناوبری، تشخیصی و خلبانی FPV.</li>
+                    <li><strong>هادی حق‌شناس (غایب):</strong> فرمانده و مدیر گروه.</li>
+                    <li><strong>حسین قدیری کیا (غایب):</strong> مسئول پشتیبانی و فعال در حوزه ناوبری و ابزارهای تشخیصی.</li>
+                </ul>
+            </div>
+
+            <!-- بخش دوم -->
+            <button class="accordion">۲. ابزارها و مفاهیم کلیدی توسعه نرم‌افزار</button>
+            <div class="panel">
+                <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80" alt="ابزارهای هوش مصنوعی" class="section-image">
+                <h3>۲.۱. دسته‌بندی ابزارهای هوش مصنوعی:</h3>
+                <ul>
+                    <li><strong>دستیارهای گفتگویی عمومی:</strong> مانند ChatGPT، Claude، Gemini، Grok و DeepSeek که برای ایده‌پردازی و تولید کدهای اولیه مناسب‌اند.</li>
+                    <li><strong>سایت‌های ساخت سریع (No-Code):</strong> مانند Lovable که ایده را گرفته و صفر تا صد سایت را می‌سازند.</li>
+                    <li><strong>دستیارهای تخصصی کدنویسی:</strong> ابزارهایی مانند Codex، Google Antigravity و Cursor که مستقیماً فایل‌های پروژه را مدیریت و ویرایش می‌کنند.</li>
+                </ul>
+
+                <h3>اصول مهندسی نرم‌افزار در پرامپت‌نویسی:</h3>
+                <ul>
+                    <li><strong>مدیریت نسخه (Git):</strong> ابزاری برای ثبت تغییرات پروژه تا امکان بازگشت به نسخه‌های سالم قبلی وجود داشته باشد.</li>
+                    <li><strong>معماری تمیز و Best Practices:</strong> رعایت استانداردهای کدنویسی برای توسعه راحت‌تر پروژه در آینده.</li>
+                    <li><strong>پوشش تست (Test Coverage):</strong> نوشتن کدهای تست خودکار برای شناسایی خطاهای احتمالی پیش از انتشار.</li>
+                </ul>
+            </div>
+
+            <!-- بخش سوم -->
+            <button class="accordion">۳. روش پرامپت‌نویسی اصولی</button>
+            <div class="panel">
+                <img src="https://images.unsplash.com/photo-1516116216624-53e697fedbea?auto=format&fit=crop&w=800&q=80" alt="نوشتن کد و پرامپت" class="section-image">
+                <h3>۳.۱. تکنیک پرامپت‌نویسی معکوس</h3>
+                <p>به جای دادن یک دستور کوتاه، ابتدا ایده و نیازمندی‌های کلی (شامل زبان فارسی، امنیت و پایگاه داده) شرح داده می‌شود و از هوش مصنوعی خواسته می‌شود: «پیش از نوشتن پرامپت نهایی، هرگونه ابهام و سوالی داری بپرس و هیچ موضوعی را حدس نزن».</p>
+                
+                <h3>۳.۲. کلیدواژه‌ها و اصطلاحات حیاتی</h3>
+                <ul>
+                    <li><strong>Best Practices:</strong> پیروی از امن‌ترین و استانداردترین روش‌های برنامه‌نویسی.</li>
+                    <li><strong>Clean Code:</strong> نوشتن کدهای خوانا، منظم و قابل نگهداری در آینده.</li>
+                    <li><strong>Clean Architecture:</strong> لایه‌بندی اصولی که تضمین می‌کند افزودن امکانات جدید باعث از هم پاشیدن کدهای قبلی نشود.</li>
+                </ul>
+            </div>
+
+            <!-- بخش چهارم -->
+            <button class="accordion">۴. پروژه عملی کارگاه</button>
+            <div class="panel">
+                <img src="https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=800&q=80" alt="سیستم توزیع مواد غذایی و ناوگان" class="section-image">
+                <p>با همفکری اعضا، طراحی <strong>«سیستم مانیتورینگ و رصد آنلاین ناوگان توزیع مواد غذایی»</strong> انتخاب شد. این سامانه شامل یک داشبورد مدیریت تحت وب (برای مشاهده لحظه‌ای موقعیت مکانی و وضعیت خودروها) و یک بخش کلاینت (اپلیکیشن موبایل یا ردیاب برای رانندگان) است.</p>
+            </div>
+
+            <!-- بخش پنجم -->
+            <button class="accordion">۵. برنامه‌ریزی و اقدامات تا جلسه آینده</button>
+            <div class="panel">
+                <img src="https://images.unsplash.com/photo-1506784926709-22f1ec395907?auto=format&fit=crop&w=800&q=80" alt="برنامه‌ریزی آینده" class="section-image">
+                <ul>
+                    <li>ایجاد گروه در پیام‌رسان سروش برای هماهنگی‌های بین جلسات.</li>
+                    <li>پاسخگویی تیمی به ۱۷ سوال رفع ابهام هوش مصنوعی درباره جزئیات پروژه.</li>
+                    <li>تست و بررسی نحوه اجرا و دسترسی ابزار Codex روی ویندوز.</li>
+                </ul>
+            </div>
+
+            <!-- بخش ششم (فرم نظرات) -->
+            <button class="accordion">۶. نظرات و سوالات شما</button>
+            <div class="panel">
+                <p>اگر در خصوص مفاهیم تدریس شده سوالی برای شما پیش آمده و یا نقد و نظری دارید، از طریق فرم زیر با ما در میان بگذارید:</p>
+                
+                <!-- کد فرم پرس‌لاین (Porsline) -->
+                <div id="To90kszX" style="min-height: 480px; position: relative;">
+                    <div id="porsline-loading-To90kszX" style="position: absolute; top: 50%; left: 50%; width: 35px; height: 35px; border: 4px solid rgba(0, 0, 0, 0.1); border-top: 4px solid #555; border-radius: 50%; animation: spin-To90kszX 1s linear infinite;"></div>
+                    <script>
+                      const styleSheet = document.createElement('style');
+                      styleSheet.innerHTML = `@keyframes spin-To90kszX {
+                          0% { transform: rotate(0deg); }
+                          100% { transform: rotate(360deg); }
+                        }`;
+                      document.head.appendChild(styleSheet);
+                      const loadingIndicator = document.getElementById('porsline-loading-To90kszX');
+                      const script = document.createElement('script');
+                      script.type = 'text/javascript';
+                      script.fetchPriority = 'high';
+                      script.onload = function() {
+                        loadingIndicator.style.display = 'none';
+                      };
+                      script.src = 'https://survey.porsline.ir/embed/eyJ3aWR0aCI6IjEwMCUiLCJoZWlnaHQiOiIxMDAlIiwiYm9yZGVyIjoibm9uZSJ9/To90kszX';
+                      document.getElementById('To90kszX').appendChild(script);
+                    </script>
+                </div>
+                <!-- دکمه بستن دستی فرم -->
+                <button onclick="resetPageAndScrollToTop()" class="close-btn">بستن فرم و بازگشت به حالت اولیه</button>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- اسکریپت تعاملی -->
+    <script>
+        const accordions = document.querySelectorAll(".accordion");
+
+        // --- بخش تایمر ---
+        let timerStarted = false;
+        let startTime;
+        let timerInterval;
+
+        function startTimer() {
+            if (!timerStarted) {
+                timerStarted = true;
+                startTime = Date.now();
+                timerInterval = setInterval(updateDisplay, 1000);
+            }
+        }
+
+        function updateDisplay() {
+            const currentTime = Date.now();
+            const elapsedSeconds = Math.floor((currentTime - startTime) / 1000);
+            
+            const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+            const seconds = String(elapsedSeconds % 60).padStart(2, '0');
+            
+            document.getElementById('time-display').textContent = `${minutes}:${seconds}`;
+        }
+
+        // --- تابع بازنشانی صفحه (بستن تب‌ها و اسکرول به بالا) ---
+        function resetPageAndScrollToTop() {
+            accordions.forEach(acc => {
+                acc.classList.remove("active");
+                const panel = acc.nextElementSibling;
+                panel.style.maxHeight = null;
+                panel.classList.remove("show");
+            });
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // گوش دادن به پیام‌های دریافتی از فرم (برای بسته شدن خودکار در صورت امکان)
+        window.addEventListener('message', function(event) {
+            if (event.data && typeof event.data === 'string') {
+                if (event.data.includes('completed') || event.data.includes('submit')) {
+                    resetPageAndScrollToTop();
+                }
+            }
+        });
+
+        // --- بخش آکاردئون با قابلیت بسته شدن سایر تب‌ها ---
+        accordions.forEach(acc => {
+            acc.addEventListener("click", function() {
+                startTimer();
+
+                const currentPanel = this.nextElementSibling;
+                const isActive = this.classList.contains("active");
+
+                // 1. ابتدا تمام آکاردئون‌ها را می‌بندیم
+                accordions.forEach(otherAcc => {
+                    otherAcc.classList.remove("active");
+                    const otherPanel = otherAcc.nextElementSibling;
+                    otherPanel.style.maxHeight = null;
+                    otherPanel.classList.remove("show");
+                });
+
+                // 2. اگر آکاردئونی که کلیک شده از قبل باز نبود، حالا آن را باز می‌کنیم
+                if (!isActive) {
+                    this.classList.add("active");
+                    currentPanel.classList.add("show");
+                    currentPanel.style.maxHeight = currentPanel.scrollHeight + 800 + "px";
+                }
+            });
+        });
+    </script>
+</body>
+</html>
